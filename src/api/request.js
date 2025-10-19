@@ -38,4 +38,4 @@ export async function request(url, method = 'GET', body = null) {
     console.error('❌ request 错误:', err)
     throw err
   }
-}
+}//测试git功能
