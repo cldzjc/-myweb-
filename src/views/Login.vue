@@ -34,19 +34,18 @@ async function handleLogin() {
     const res = await request('/auth/login', 'POST', form)
 
     if (res.code === 200) {
-      const token = res.data
-      const payload = jwtDecode(token) // 解析 JWT
-      payload.username = payload.sub
+      // 兼容新旧两种返回结构
+      const token = typeof res.data === 'string' ? res.data : res.data.token
+      const payload = jwtDecode(token)
 
-      // 存储到本地
+      // 使用后端返回的用户名和邮箱（如果有）
+      if (res.data.username) payload.username = res.data.username
+      if (res.data.email) payload.email = res.data.email
+
       localStorage.setItem('token', token)
       localStorage.setItem('userInfo', JSON.stringify(payload))
-
-      // 更新 Pinia
       userStore.setUserInfo(payload)
       userStore.setToken(token)
-
-      console.log('登录后 Pinia userInfo:', userStore.userInfo) // 应该输出 zjc
 
       ElMessage.success('登录成功')
       router.push('/')
@@ -58,6 +57,7 @@ async function handleLogin() {
     ElMessage.error('网络错误，请稍后再试')
   }
 }
+
 </script>
 
 <style scoped>
